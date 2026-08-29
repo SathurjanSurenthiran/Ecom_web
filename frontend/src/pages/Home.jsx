@@ -9,6 +9,7 @@ import home2 from '../assets/images/home2.avif';
 import home3 from '../assets/images/home3.jpg';
 import ProductCard from '../components/product/ProductCard';
 import LoadingSkeleton from '../components/ui/LoadingSkeleton';
+import LazyImage from '../components/ui/LazyImage';
 import {
   getNewArrivals,
   getTrendingProducts,
@@ -141,7 +142,7 @@ const Home = () => {
               transition={{ duration: 0.6 }}
               className="lg:col-span-7 group relative aspect-[4/3] lg:aspect-auto lg:h-[480px] rounded-2xl overflow-hidden shadow-sm border border-zinc-200/50"
             >
-              <img
+              <LazyImage
                 src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=800&q=80"
                 alt="Collections"
                 className="w-full h-full object-cover transition-transform duration-[1500ms] group-hover:scale-105"
@@ -172,7 +173,7 @@ const Home = () => {
                 transition={{ duration: 0.6, delay: 0.1 }}
                 className="group relative h-[228px] rounded-2xl overflow-hidden shadow-sm border border-zinc-200/50"
               >
-                <img
+                <LazyImage
                   src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&q=80"
                   alt="Accessories"
                   className="w-full h-full object-cover transition-transform duration-[1500ms] group-hover:scale-105"
@@ -191,7 +192,7 @@ const Home = () => {
                 transition={{ duration: 0.6, delay: 0.2 }}
                 className="group relative h-[228px] rounded-2xl overflow-hidden shadow-sm border border-zinc-200/50"
               >
-                <img
+                <LazyImage
                   src="https://images.unsplash.com/photo-1485968579580-b6d095142e6e?w=600&q=80"
                   alt="Tailored Suits"
                   className="w-full h-full object-cover transition-transform duration-[1500ms] group-hover:scale-105"
@@ -300,7 +301,7 @@ const Home = () => {
                 transition={{ duration: 0.5, delay: i * 0.1 }}
                 className="relative aspect-square rounded-xl overflow-hidden border border-zinc-200/40 shadow-sm group"
               >
-                <img
+                <LazyImage
                   src={url}
                   alt={`Lived in Fitflex ${i}`}
                   className="w-full h-full object-cover transition-transform duration-[1500ms] group-hover:scale-105"

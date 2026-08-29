@@ -1,6 +1,6 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import { Globe, Heart, Shield, Users } from 'lucide-react';
+import LazyImage from '../components/ui/LazyImage';
 
 const About = () => {
   const values = [
@@ -86,7 +86,7 @@ const About = () => {
               transition={{ duration: 0.5 }}
               className="relative"
             >
-              <img
+              <LazyImage
                 src="https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?w=800"
                 alt="Our Story"
                 className="rounded-2xl shadow-2xl"
@@ -161,10 +161,11 @@ const About = () => {
                 transition={{ delay: index * 0.1 }}
                 className="glass p-4 rounded-xl text-center"
               >
-                <img
+                <LazyImage
                   src={member.image}
                   alt={member.name}
-                  className="w-24 h-24 rounded-full mx-auto mb-3 object-cover"
+                  wrapperClassName="w-24 h-24 rounded-full mx-auto mb-3"
+                  className="w-full h-full object-cover"
                 />
                 <h4 className="text-white font-semibold">{member.name}</h4>
                 <p className="text-white/60 text-sm">{member.role}</p>

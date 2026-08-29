@@ -8,6 +8,7 @@ import 'swiper/css/free-mode';
 import 'swiper/css/navigation';
 import 'swiper/css/thumbs';
 import 'swiper/css/zoom';
+import LazyImage from '../ui/LazyImage';
 
 const ProductGallery = ({ images, productName }) => {
   const [thumbsSwiper, setThumbsSwiper] = useState(null);
@@ -37,7 +38,7 @@ const ProductGallery = ({ images, productName }) => {
           {images.map((image, index) => (
             <SwiperSlide key={index}>
               <div className="swiper-zoom-container">
-                <img
+                <LazyImage
                   src={image.url}
                   alt={`${productName} - ${index + 1}`}
                   className="w-full h-full object-cover"
@@ -68,7 +69,7 @@ const ProductGallery = ({ images, productName }) => {
           {images.map((image, index) => (
             <SwiperSlide key={index}>
               <div className="aspect-square rounded-lg overflow-hidden cursor-pointer border-2 border-zinc-200 hover:border-black transition-colors bg-zinc-100">
-                <img
+                <LazyImage
                   src={image.url}
                   alt={`${productName} thumbnail ${index + 1}`}
                   className="w-full h-full object-cover"
@@ -88,7 +89,7 @@ const ProductGallery = ({ images, productName }) => {
           onClick={() => setIsZoomed(false)}
         >
           <div className="relative max-w-4xl w-full max-h-[90vh]">
-            <img
+            <LazyImage
               src={images[0]?.url}
               alt={productName}
               className="w-full h-full object-contain"
