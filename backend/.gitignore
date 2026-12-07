@@ -61,6 +61,7 @@ mongodb-data/
 # Environment Backup Files
 .env.backup
 .env.*
+!.env.example
 
 # PM2
 .pm2/
