@@ -20,8 +20,8 @@ const Checkout = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const location = useLocation();
-  const { register, handleSubmit, formState: { errors } } = useForm();
-  const { items, totalItems, totalPrice } = useSelector((state) => state.cart);
+  const { register, handleSubmit, setValue, getValues, formState: { errors } } = useForm();
+  const { items, totalPrice } = useSelector((state) => state.cart);
   const { user } = useSelector((state) => state.auth);
   const [selectedPayment, setSelectedPayment] = useState('credit_card');
   const [isProcessing, setIsProcessing] = useState(false);
@@ -30,28 +30,44 @@ const Checkout = () => {
   const buyNowItem = location.state?.buyNowItem;
 
   // Resolve checkout list, quantity, and subtotal dynamically
-  const checkoutItems = buyNowItem ? [buyNowItem] : items;
-  const checkoutTotalItems = buyNowItem ? buyNowItem.quantity : totalItems;
-  const checkoutTotalPrice = buyNowItem 
-    ? (buyNowItem.product.discountPrice || buyNowItem.product.price) * buyNowItem.quantity 
+  const rawCheckoutItems = buyNowItem ? [buyNowItem] : items;
+  const checkoutItems = rawCheckoutItems.filter((item) => item && item.product);
+  const checkoutTotalItems = checkoutItems.reduce(
+    (sum, item) => sum + Number(item.quantity || 1),
+    0
+  );
+  const checkoutTotalPrice = buyNowItem
+    ? (buyNowItem.product?.discountPrice || buyNowItem.product?.price || 0) *
+      Number(buyNowItem.quantity || 1)
     : totalPrice;
 
   const shippingPrice = checkoutTotalPrice > 100 ? 0 : 10;
   const taxPrice = checkoutTotalPrice * 0.08;
   const finalTotal = checkoutTotalPrice + shippingPrice + taxPrice;
 
+  useEffect(() => {
+    if (user?.name && !getValues('fullName')) {
+      setValue('fullName', user.name);
+    }
+  }, [user?.name, setValue, getValues]);
+
   const onSubmit = async (data) => {
+    if (checkoutItems.length === 0) {
+      toast.error('Your checkout cart is empty');
+      return;
+    }
+
     setIsProcessing(true);
     try {
       const orderData = {
-        orderItems: checkoutItems.map(item => ({
-          product: item.product._id,
-          name: item.product.name,
-          price: item.product.discountPrice || item.product.price,
-          quantity: item.quantity,
-          size: item.size,
-          color: item.color,
-          image: item.product.images?.[0]?.url,
+        orderItems: checkoutItems.map((item) => ({
+          product: item.product?._id || item.product,
+          name: item.product?.name,
+          price: Number(item.product?.discountPrice || item.product?.price || 0),
+          quantity: Number(item.quantity || 1),
+          size: item.size || 'One Size',
+          color: item.color || 'Default',
+          image: item.product?.images?.[0]?.url,
         })),
         shippingAddress: {
           fullName: data.fullName,
@@ -68,12 +84,16 @@ const Checkout = () => {
         totalPrice: finalTotal,
       };
 
-      await dispatch(createOrder(orderData)).unwrap();
+      const response = await dispatch(createOrder(orderData)).unwrap();
       // Only clear cart if checkout was not a Buy Now order
       if (!buyNowItem) {
         dispatch(clearCart());
       }
-      toast.success('Order placed successfully!');
+      toast.success(
+        response?.emailSent
+          ? `Order placed! Confirmation sent to ${user?.email || 'your email'}.`
+          : 'Order placed successfully!'
+      );
       navigate('/orders');
     } catch (error) {
       toast.error(error.message || 'Failed to place order');
@@ -83,12 +103,12 @@ const Checkout = () => {
   };
 
   useEffect(() => {
-    if (!buyNowItem && items.length === 0) {
+    if (checkoutItems.length === 0) {
       navigate('/cart');
     }
-  }, [buyNowItem, items.length, navigate]);
+  }, [checkoutItems.length, navigate]);
 
-  if (!buyNowItem && items.length === 0) return null;
+  if (checkoutItems.length === 0) return null;
 
   return (
     <div className="bg-[#fcfbfe] text-black min-h-screen pt-24 pb-20 px-4 md:px-8">

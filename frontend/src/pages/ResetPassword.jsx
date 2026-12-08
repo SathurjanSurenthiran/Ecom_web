@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
-import { FiLock, FiEye, FiEyeOff, FiCheckCircle } from 'react-icons/fi';
+import { ArrowLeft, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import toast from 'react-hot-toast';
 import axios from '../api/axios';
+import { shopDetails } from '../data/shopDetails';
 
 const ResetPassword = () => {
   const { token } = useParams();
@@ -13,7 +14,20 @@ const ResetPassword = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { register, handleSubmit, getValues, formState: { errors } } = useForm();
+  const {
+    register,
+    handleSubmit,
+    getValues,
+    formState: { errors },
+  } = useForm();
+
+  useEffect(() => {
+    if (!isSubmitted) return undefined;
+    const timer = setTimeout(() => {
+      navigate('/login');
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [isSubmitted, navigate]);
 
   const onSubmit = async (data) => {
     setLoading(true);
@@ -23,9 +37,6 @@ const ResetPassword = () => {
       });
       setIsSubmitted(true);
       toast.success('Password reset successfully!');
-      setTimeout(() => {
-        navigate('/login');
-      }, 3000);
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to reset password');
     } finally {
@@ -34,47 +45,61 @@ const ResetPassword = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#fcfbfe] flex items-center justify-center px-4 support-page-light">
+    <main className="auth-page min-h-screen w-full bg-[#fbf9fd] text-black flex items-center justify-center px-4 py-12">
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        className="glass p-8 rounded-2xl max-w-md w-full"
+        className="w-full max-w-[460px] rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm"
       >
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-poppins font-bold text-white">
+        <Link
+          to="/login"
+          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-zinc-600 hover:text-black mb-6"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>Back to Login</span>
+        </Link>
+
+        <div className="mb-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500">
+            {shopDetails.name}
+          </p>
+          <h1 className="mt-2 text-3xl font-poppins font-bold text-black">
             Reset Password
           </h1>
-          <p className="text-white/60 mt-2">
-            Enter your new password below
+          <p className="mt-2 text-sm text-zinc-600">
+            Enter your new password below.
           </p>
         </div>
 
         {isSubmitted ? (
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="text-center"
+            className="text-center py-4"
           >
-            <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-              <FiCheckCircle className="w-8 h-8 text-green-400" />
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+              <CheckCircle2 className="h-7 w-7" />
             </div>
-            <h3 className="text-white font-semibold text-lg mb-2">Password Reset!</h3>
-            <p className="text-white/60">
-              Your password has been successfully reset.
+            <h3 className="text-lg font-semibold text-black mb-2">
+              Password Reset!
+            </h3>
+            <p className="text-sm text-zinc-600">
+              Your password has been successfully reset. Redirecting to login...
             </p>
             <Link
               to="/login"
-              className="inline-block mt-6 text-primary-400 hover:text-primary-300"
+              className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-zinc-950 py-3.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-black transition-all"
             >
               Go to Login
             </Link>
           </motion.div>
         ) : (
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             <div>
-              <label className="text-white/60 text-sm mb-1 block">New Password</label>
+              <label className="mb-2 block text-sm font-medium text-zinc-700">
+                New Password
+              </label>
               <div className="relative">
-                <FiLock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/40" />
                 <input
                   {...register('password', {
                     required: 'Password is required',
@@ -85,59 +110,73 @@ const ResetPassword = () => {
                   })}
                   type={showPassword ? 'text' : 'password'}
                   placeholder="Enter new password"
-                  className="w-full pl-10 pr-12 py-2 bg-white/5 border border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-3.5 pr-12 text-sm text-black placeholder-zinc-400 focus:border-black focus:outline-none focus:ring-1 focus:ring-black transition-all"
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-white/40 hover:text-white"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-black"
                 >
-                  {showPassword ? <FiEyeOff /> : <FiEye />}
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
                 </button>
               </div>
               {errors.password && (
-                <p className="text-red-400 text-sm mt-1">{errors.password.message}</p>
+                <p className="text-red-600 text-xs mt-1.5 font-medium">
+                  {errors.password.message}
+                </p>
               )}
             </div>
 
             <div>
-              <label className="text-white/60 text-sm mb-1 block">Confirm Password</label>
+              <label className="mb-2 block text-sm font-medium text-zinc-700">
+                Confirm Password
+              </label>
               <div className="relative">
-                <FiLock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/40" />
                 <input
                   {...register('confirmPassword', {
                     required: 'Please confirm your password',
                     validate: (value) =>
-                      value === getValues('password') || 'Passwords do not match',
+                      value === getValues('password') ||
+                      'Passwords do not match',
                   })}
                   type={showConfirmPassword ? 'text' : 'password'}
                   placeholder="Confirm new password"
-                  className="w-full pl-10 pr-12 py-2 bg-white/5 border border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-3.5 pr-12 text-sm text-black placeholder-zinc-400 focus:border-black focus:outline-none focus:ring-1 focus:ring-black transition-all"
                 />
                 <button
                   type="button"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-white/40 hover:text-white"
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-black"
                 >
-                  {showConfirmPassword ? <FiEyeOff /> : <FiEye />}
+                  {showConfirmPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
                 </button>
               </div>
               {errors.confirmPassword && (
-                <p className="text-red-400 text-sm mt-1">{errors.confirmPassword.message}</p>
+                <p className="text-red-600 text-xs mt-1.5 font-medium">
+                  {errors.confirmPassword.message}
+                </p>
               )}
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full rounded-xl bg-zinc-950 py-4 text-white font-semibold hover:bg-black transition-all uppercase tracking-wider text-xs sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? 'Resetting...' : 'Reset Password'}
             </button>
           </form>
         )}
       </motion.div>
-    </div>
+    </main>
   );
 };
 

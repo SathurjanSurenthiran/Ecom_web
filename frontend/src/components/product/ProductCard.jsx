@@ -36,27 +36,53 @@ const ProductCard = ({ product }) => {
     }
   };
 
+  const resolveDefaultOptions = () => {
+    const validSizes = (product.sizes || []).filter(
+      (s) => s && typeof s.size === 'string' && s.size.trim() !== ''
+    );
+    const inStockSize = validSizes.find((s) => Number(s.stock) > 0);
+    if (validSizes.length > 0 && !inStockSize) {
+      return { outOfStock: true };
+    }
+    const validColors = (product.colors || []).filter(
+      (c) => c && typeof c.name === 'string' && c.name.trim() !== ''
+    );
+    return {
+      outOfStock: false,
+      size: inStockSize?.size || 'One Size',
+      color: validColors[0]?.name || 'Default',
+    };
+  };
+
   const handleAddToCart = (e) => {
     e.preventDefault();
+    e.stopPropagation();
     if (!isAuthenticated) {
       toast.error('Please login first to add items to cart');
       navigate('/login');
       return;
     }
-    const size = product.sizes?.[0]?.size || 'M';
-    const color = product.colors?.[0]?.name || 'Default';
+    const { outOfStock, size, color } = resolveDefaultOptions();
+    if (outOfStock) {
+      toast.error('This product is currently out of stock');
+      return;
+    }
     dispatch(addToCart({ product, quantity: 1, size, color }));
   };
 
   const handleBuyNow = (e) => {
     e.preventDefault();
+    e.stopPropagation();
     if (!isAuthenticated) {
       toast.error('Please login first to buy items');
       navigate('/login');
       return;
     }
-    const size = product.sizes?.[0]?.size || 'M';
-    const color = product.colors?.[0]?.name || 'Default';
+    const { outOfStock, size, color } = resolveDefaultOptions();
+    if (outOfStock) {
+      toast.error('This product is currently out of stock');
+      return;
+    }
     const buyNowItem = {
       product,
       quantity: 1,

@@ -15,11 +15,11 @@ export const createOrder = createAsyncThunk(
   async (orderData, { rejectWithValue }) => {
     try {
       const response = await axios.post('/orders', orderData);
-      toast.success('Order placed successfully! 🎉');
       return response.data;
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to place order');
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(
+        error.response?.data || { message: error.message || 'Failed to place order' }
+      );
     }
   }
 );

@@ -19,7 +19,7 @@ export const registerUser = createAsyncThunk(
       return response.data;
     } catch (error) {
       toast.error(error.response?.data?.message || 'Registration failed');
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(error.response?.data || { message: error.message });
     }
   }
 );
@@ -33,7 +33,7 @@ export const loginUser = createAsyncThunk(
       return response.data;
     } catch (error) {
       toast.error(error.response?.data?.message || 'Login failed');
-      return rejectWithValue(error.response.data);
+      return rejectWithValue(error.response?.data || { message: error.message });
     }
   }
 );

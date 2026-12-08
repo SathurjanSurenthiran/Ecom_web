@@ -1,25 +1,39 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { motion as motionReal } from 'framer-motion';
 import { useForm } from 'react-hook-form';
-import { ArrowUpRight } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { ArrowUpRight, Eye, EyeOff } from 'lucide-react';
 import { loginUser } from '../features/auth/authSlice';
 
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
   const { loading } = useSelector((state) => state.auth);
-  const { register, handleSubmit, formState: { errors } } = useForm();
+  const [showPassword, setShowPassword] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    defaultValues: {
+      email: location.state?.email || '',
+      password: '',
+    },
+  });
 
   const onSubmit = async (data) => {
     try {
-      await dispatch(loginUser(data)).unwrap();
-      toast.success('Login successful!');
+      await dispatch(
+        loginUser({
+          email: data.email.trim().toLowerCase(),
+          password: data.password,
+        })
+      ).unwrap();
       navigate('/');
-    } catch (error) {
-      toast.error(error.message || 'Login failed');
+    } catch {
+      // Error toast is already displayed by the loginUser thunk
     }
   };
 
@@ -102,19 +116,33 @@ const Login = () => {
               {/* Password */}
               <div>
                 <label className="mb-2 block text-sm font-medium text-zinc-700">Password</label>
-                <input
-                  {...register('password', {
-                    required: 'Password is required',
-                    minLength: {
-                      value: 6,
-                      message: 'Password must be at least 6 characters',
-                    },
-                  })}
-                  type="password"
-                  autoComplete="new-password"
-                  placeholder="••••••••"
-                  className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-3.5 text-sm text-black placeholder-zinc-400 focus:border-black focus:outline-none focus:ring-1 focus:ring-black transition-all"
-                />
+                <div className="relative">
+                  <input
+                    {...register('password', {
+                      required: 'Password is required',
+                      minLength: {
+                        value: 6,
+                        message: 'Password must be at least 6 characters',
+                      },
+                    })}
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    placeholder="••••••••"
+                    className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-3.5 pr-12 text-sm text-black placeholder-zinc-400 focus:border-black focus:outline-none focus:ring-1 focus:ring-black transition-all"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-black"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
                 {errors.password && (
                   <p className="text-red-600 text-xs mt-1.5 font-medium">{errors.password.message}</p>
                 )}

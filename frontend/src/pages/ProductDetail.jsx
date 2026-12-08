@@ -77,13 +77,23 @@ const ProductDetail = () => {
   }
 
   const isInWishlist = wishlistItems.some((item) => item._id === currentProduct._id);
+  const validSizes = (currentProduct.sizes || []).filter(
+    (s) => s && typeof s.size === 'string' && s.size.trim() !== ''
+  );
+  const validColors = (currentProduct.colors || []).filter(
+    (c) => c && typeof c.name === 'string' && c.name.trim() !== ''
+  );
+  const defaultSize =
+    validSizes.find((s) => Number(s.stock) > 0)?.size ||
+    validSizes[0]?.size ||
+    'One Size';
+  const defaultColor = validColors[0]?.name || 'Default';
+
   const hasCurrentSelection = selectedOptions.productId === currentProduct._id;
-  const selectedSize = hasCurrentSelection
-    ? selectedOptions.size
-    : currentProduct.sizes?.[0]?.size || '';
+  const selectedSize = hasCurrentSelection ? selectedOptions.size : defaultSize;
   const selectedColor = hasCurrentSelection
     ? selectedOptions.color
-    : currentProduct.colors?.[0]?.name || '';
+    : defaultColor;
 
   const handleWishlist = () => {
     if (!isAuthenticated) {
@@ -109,19 +119,19 @@ const ProductDetail = () => {
       navigate('/login');
       return;
     }
-    if (!selectedSize) {
+    if (validSizes.length > 0 && !selectedSize) {
       toast.error('Please select a size');
       return;
     }
-    if (!selectedColor) {
+    if (validColors.length > 0 && !selectedColor) {
       toast.error('Please select a color');
       return;
     }
     dispatch(addToCart({
       product: currentProduct,
       quantity,
-      size: selectedSize,
-      color: selectedColor,
+      size: selectedSize || 'One Size',
+      color: selectedColor || 'Default',
     }));
   };
 
@@ -131,11 +141,11 @@ const ProductDetail = () => {
       navigate('/login');
       return;
     }
-    if (!selectedSize) {
+    if (validSizes.length > 0 && !selectedSize) {
       toast.error('Please select a size');
       return;
     }
-    if (!selectedColor) {
+    if (validColors.length > 0 && !selectedColor) {
       toast.error('Please select a color');
       return;
     }
@@ -143,8 +153,8 @@ const ProductDetail = () => {
     const buyNowItem = {
       product: currentProduct,
       quantity,
-      size: selectedSize,
-      color: selectedColor,
+      size: selectedSize || 'One Size',
+      color: selectedColor || 'Default',
     };
     
     navigate('/checkout', { state: { buyNowItem } });
